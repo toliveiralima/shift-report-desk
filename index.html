@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#4169E1" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/brand/icone-app-192.png" />
+    <title>Shift Report Desk — Turnos, Ocorrências e Relatórios A4</title>
+    <meta
+      name="description"
+      content="Registro operacional local-first de turnos, ocorrências cronológicas, pendências transferíveis, evidências fotográficas e relatórios técnicos A4."
+    />
+    <meta property="og:title" content="Shift Report Desk — Turnos, Ocorrências e Relatórios A4" />
+    <meta
+      property="og:description"
+      content="Diário operacional local-first de turnos, pendências transferíveis, passagem revisada e relatórios técnicos A4 de página única."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Code+Pro:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem('shift-record-theme');
+          var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var resolved = pref === 'dark' || pref === 'light' ? pref : (sysDark ? 'dark' : 'light');
+          var root = document.documentElement;
+          if (resolved === 'dark') root.classList.add('dark');
+          else root.classList.remove('dark');
+          root.dataset.theme = resolved;
+          root.dataset.themeMode = pref === 'dark' || pref === 'light' || pref === 'system' ? pref : 'system';
+          root.style.colorScheme = resolved;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-sr-bg text-sr-text font-body antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

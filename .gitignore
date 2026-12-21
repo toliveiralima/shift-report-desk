@@ -1,0 +1,37 @@
+# Dependencies & build output
+node_modules/
+build/
+dist/
+coverage/
+
+# Environment & secrets
+.env*
+!.env.example
+
+# Internal AI Studio workspace artifacts & legacy design prompts (never publish)
+.aistudio/
+public/assets/aistudio/
+design/
+metadata.json
+
+# Test / browser automation / temporary files
+.playwright-cli/
+tmp/
+*.log
+*.tmp
+*.tsbuildinfo
+
+# Local user backups & exports (prevent accidental commit of operational data)
+shift-report-desk-backup-*.json
+shift-report-desk-backup-*.zip
+*.backup.json
+*.backup.zip
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo

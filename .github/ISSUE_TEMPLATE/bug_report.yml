@@ -1,0 +1,55 @@
+name: Bug report
+description: Report a defect in Shift Report Desk (never include real confidential plant or personal data)
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! **Reminder:** Never attach real operational `.zip`/`.json` backups, personal names, or confidential plant photos. Use synthetic test data instead.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      options:
+        - Shift Opening / Current Shift (Turno atual)
+        - Occurrences (Ocorrências)
+        - Pending Queue (Pendências)
+        - 4-Stage Handover (Passagens)
+        - Field A4 Reports & Evidence (Relatórios A4)
+        - Backup / Restore (.ZIP / .JSON)
+        - Multi-Tab Sync / Offline PWA
+        - Theme / Accessibility / Localization
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, OS, and Theme
+      placeholder: "e.g., Chrome 131 on Android 14 (Dark mode) / Desktop 1440px"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open...
+        2. Click...
+        3. Observe...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. Actual Behavior
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Privacy & Verification Checks
+      options:
+        - label: I confirmed this report contains no real plant data, personal credentials, or operational backups.
+          required: true

@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: TypeScript, Build, Artifacts & Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies (reproducible lockfile)
+        run: bun install --frozen-lockfile
+
+      - name: TypeScript strict check
+        run: npm run lint
+
+      - name: Production build (Vite + PWA Service Worker)
+        run: npm run build
+
+      - name: Verify production artifacts integrity
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const required = [
+              'dist/index.html',
+              'dist/sw.js',
+              'dist/manifest.webmanifest',
+              'dist/brand/simbolo-color.svg',
+              'dist/brand/icone-app-192.png',
+              'dist/brand/icone-app-512.png',
+              'dist/brand/favicon-32.png',
+            ];
+            for (const file of required) {
+              if (!fs.existsSync(file)) throw new Error('Missing build artifact: ' + file);
+              const stat = fs.statSync(file);
+              if (stat.size === 0) throw new Error('Empty build artifact: ' + file);
+            }
+            JSON.parse(fs.readFileSync('dist/manifest.webmanifest', 'utf8'));
+            if (fs.existsSync('dist/assets/aistudio')) {
+              throw new Error('Internal dist/assets/aistudio directory must not exist');
+            }
+            const sw = fs.readFileSync('dist/sw.js', 'utf8');
+            if (sw.includes('assets/aistudio')) {
+              throw new Error('Service Worker must not reference assets/aistudio');
+            }
+            const assetsDir = path.join('dist', 'assets');
+            const entry = fs.readdirSync(assetsDir).find((f) => /^index-[^.]+\.js$/.test(f));
+            if (!entry) throw new Error('Entry JS bundle not found in dist/assets');
+            const entryPath = path.join(assetsDir, entry);
+            const sizeBytes = fs.statSync(entryPath).size;
+            if (sizeBytes > 512000) {
+              throw new Error('Entry JS bundle exceeded 500 kB budget: ' + sizeBytes + ' bytes');
+            }
+            const entryCode = fs.readFileSync(entryPath, 'utf8');
+            if (entryCode.includes('jsPDF')) {
+              throw new Error('jsPDF must stay isolated in a lazy chunk');
+            }
+            console.log('Artifact integrity verified:', { entry, sizeBytes });
+          "
+
+      - name: Run automated test suite
+        run: npm test

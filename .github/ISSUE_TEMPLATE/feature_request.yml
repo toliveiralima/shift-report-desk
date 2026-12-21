@@ -1,0 +1,30 @@
+name: Feature request
+description: Propose a local-first improvement for Shift Report Desk
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Shift Report Desk is intentionally **100% local-first, offline-capable, and free of paid cloud services, telemetry, CMMS/ERP bloat, or AI APIs**.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Operational Problem
+      description: Describe the real maintenance or shift handover workflow gap this solves.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe how this should behave cleanly within browser IndexedDB storage and existing screens.
+    validations:
+      required: true
+  - type: checkboxes
+    id: alignment
+    attributes:
+      label: Scope Alignment
+      options:
+        - label: This request works offline/local-first without requiring external servers, accounts, or paid APIs.
+          required: true
