@@ -153,7 +153,7 @@ export function RelatoriosCampoView({
   // Boot legacy migration + Field demo seeding cleanly on mount
   useEffect(() => {
     let active = true;
-    (async () => {
+    void (async () => {
       try {
         await migrateLegacyFieldIndexedDb();
         await seedDemoData();

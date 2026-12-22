@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import JSZip from 'jszip';
@@ -326,7 +327,7 @@ test('Full 4-stage handover separates delivery and receipt with zero duplication
   assert.equal(h2.receivedAtIso, null);
   assert.equal(h2.receiverReviewed, false);
   assert.equal(getAwaitingReceiptShift(db2)?.id, active.id);
-  assert.deepEqual(h2.transferredPendingIds.slice().sort(), ['PEND-104', 'PEND-105']);
+  assert.deepEqual(h2.transferredPendingIds.slice().sort((a, b) => a.localeCompare(b, 'en')), ['PEND-104', 'PEND-105']);
   assert.equal(db2.pendingItems.length, initialCount);
 
   const p104AfterDeliver = db2.pendingItems.find((p) => p.id === 'PEND-104')!;
@@ -1176,7 +1177,12 @@ test('Isolated PWA: generated Service Worker syntax, no auto-skipWaiting on inst
   });
 
   // Must parse cleanly as valid JavaScript
-  assert.doesNotThrow(() => new Function(swSource));
+  assert.doesNotThrow(() =>
+    execFileSync(process.execPath, ['--check', '--input-type=commonjs'], {
+      input: swSource,
+      timeout: 10000,
+    }),
+  );
   assert.ok(swSource.includes('CHECK_CACHE_STATUS'));
   assert.ok(swSource.includes('SKIP_WAITING'));
   assert.ok(swSource.includes('/assets/app.js'));
@@ -1186,8 +1192,9 @@ test('Isolated PWA: generated Service Worker syntax, no auto-skipWaiting on inst
 
   // Never call self.skipWaiting() inside install listener (only inside SKIP_WAITING message handler)
   const installSection = (swSource.split("addEventListener('activate'")[0] ?? '')
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\/\/.*$/gm, '');
+    .split('\n')
+    .map((line) => line.split('//', 1)[0])
+    .join('\n');
   assert.equal(installSection.includes('skipWaiting('), false);
 });
 
@@ -3100,8 +3107,8 @@ test('Phase 4.4 P03 clean empty start, demo counts, and selective demo-only remo
 });
 
 test('Phase 4.4 P06 i18n dictionary parity (pt-BR / en) and html lang synchronization', () => {
-  const ptKeys = Object.keys(UI_TEXT['pt-BR']).sort();
-  const enKeys = Object.keys(UI_TEXT.en).sort();
+  const ptKeys = Object.keys(UI_TEXT['pt-BR']).sort((a, b) => a.localeCompare(b, 'en'));
+  const enKeys = Object.keys(UI_TEXT.en).sort((a, b) => a.localeCompare(b, 'en'));
   assert.deepEqual(ptKeys, enKeys, 'pt-BR and en dictionaries must expose identical keys');
   for (const key of ptKeys) {
     const ptVal = UI_TEXT['pt-BR'][key as keyof typeof UI_TEXT['pt-BR']];

@@ -84,11 +84,13 @@ export interface PersistenceAdapter {
 
 const SYNC_CHANNEL_NAME = 'shift-report-desk-sync-v1';
 const TAB_INSTANCE_ID =
-  typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-    ? crypto.randomUUID()
-    : `tab-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  typeof globalThis.crypto?.randomUUID === 'function'
+    ? globalThis.crypto.randomUUID()
+    : globalThis.crypto?.getRandomValues
+      ? 'tab-' + globalThis.crypto.getRandomValues(new Uint32Array(4)).join('-')
+      : `tab-${Date.now()}-${globalThis.performance?.now() ?? 0}`;
 
-let memoryFallback: ShiftRecordDatabase | null = null;
+const sharedMemory: { current: ShiftRecordDatabase | null } = { current: null };
 let lastKnownRevision = 0;
 let syncChannel: BroadcastChannel | null = null;
 const dbListeners = new Set<(db: ShiftRecordDatabase) => void>();
@@ -213,11 +215,11 @@ export function notifyDatabaseListeners(db: ShiftRecordDatabase): void {
 }
 
 export function getMemoryDatabaseSnapshot(): ShiftRecordDatabase | null {
-  return memoryFallback;
+  return sharedMemory.current;
 }
 
 export function setMemoryDatabaseSnapshot(db: ShiftRecordDatabase | null): void {
-  memoryFallback = db;
+  sharedMemory.current = db;
   if (db) {
     setLastKnownRevision(getDatabaseRevision(db));
   }
@@ -379,14 +381,7 @@ const indexedDbAdapter: PersistenceAdapter = {
 
 export async function loadDatabase(
   adapter: PersistenceAdapter = indexedDbAdapter,
-  memoryCell: { current: ShiftRecordDatabase | null } = {
-    get current() {
-      return memoryFallback;
-    },
-    set current(val: ShiftRecordDatabase | null) {
-      memoryFallback = val;
-    },
-  },
+  memoryCell: { current: ShiftRecordDatabase | null } = sharedMemory,
   options?: LoadOptions,
 ): Promise<LoadResult> {
   const seedWhenEmpty = options?.seedWhenEmpty !== false;
@@ -477,14 +472,7 @@ export async function loadDatabase(
 export async function saveDatabase(
   db: ShiftRecordDatabase,
   adapter: PersistenceAdapter = indexedDbAdapter,
-  memoryCell: { current: ShiftRecordDatabase | null } = {
-    get current() {
-      return memoryFallback;
-    },
-    set current(val: ShiftRecordDatabase | null) {
-      memoryFallback = val;
-    },
-  },
+  memoryCell: { current: ShiftRecordDatabase | null } = sharedMemory,
   options?: SaveOptions,
 ): Promise<SaveResult> {
   const payload: ShiftRecordDatabase = {
