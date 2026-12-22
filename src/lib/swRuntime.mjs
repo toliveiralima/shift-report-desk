@@ -12,7 +12,7 @@ export function registerWorker(
   function isBlockedPath(pathname) {
     const parts = pathname.toLowerCase().split('/').filter(Boolean);
     for (let i = 0; i < BLOCKED_SEGMENTS.length; i += 1) {
-      const token = BLOCKED_SEGMENTS[i].replace(/^\/+|\/+$/g, '');
+      const token = BLOCKED_SEGMENTS[i].replaceAll('/', '');
       if (parts.indexOf(token) !== -1) {
         return true;
       }
