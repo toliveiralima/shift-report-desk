@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import crypto from 'crypto';
 import fs from 'fs';
-import {Script} from 'node:vm';
+import { execFileSync } from 'node:child_process';
 import path from 'path';
 import {fileURLToPath} from 'url';
 import {defineConfig, type Plugin} from 'vite';
@@ -33,7 +33,7 @@ function walkRelativeFiles(rootDir: string, currentDir = rootDir): string[] {
       collected.push(path.relative(rootDir, fullPath).replace(/\\/g, '/'));
     }
   }
-  return collected.sort();
+  return collected.sort((a, b) => a.localeCompare(b, 'en'));
 }
 
 function shiftRecordPwaPlugin(): Plugin {
@@ -126,7 +126,10 @@ function verifyOfflineOutput(distDir: string): void {
   }
   readRequired('index.html');
   const worker = readRequired('sw.js');
-  new Script(worker, {filename: path.join(distDir, 'sw.js')});
+  execFileSync(process.execPath, ['--check', '--input-type=commonjs'], {
+    input: worker,
+    timeout: 10000,
+  });
 }
 
 export default defineConfig(() => {

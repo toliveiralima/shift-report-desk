@@ -150,6 +150,7 @@ export function createSwVmHarness(options: {
     },
   };
 
+  // Test only: load the locally generated worker, never user-provided source.
   const context = vm.createContext({
     self: selfObj,
     caches: cacheStorage,
@@ -167,7 +168,7 @@ export function createSwVmHarness(options: {
     Boolean,
     String,
     Number,
-  });
+  }, { codeGeneration: { strings: false, wasm: false } });
 
   vm.runInContext(options.swSource, context, { filename: 'dist/sw.js' });
 

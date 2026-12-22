@@ -88,7 +88,7 @@ export function FieldEditorView({
     const updateScale = () => {
       const cs = window.getComputedStyle(el);
       const padX =
-        (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+        (Number.parseFloat(cs.paddingLeft) || 0) + (Number.parseFloat(cs.paddingRight) || 0);
       const availW = el.clientWidth - padX;
       if (availW <= 0) return;
       setFitScale(Math.min(1, availW / A4_WIDTH_PX));
@@ -680,6 +680,7 @@ export function FieldEditorView({
 
           <div
             ref={previewContainerRef}
+            role="region"
             tabIndex={0}
             aria-label="Visualização da folha A4"
             className="w-full overflow-x-auto overflow-y-hidden rounded-lg bg-sr-surface-muted p-2 sm:p-4 border border-sr-border"
