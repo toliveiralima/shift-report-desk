@@ -1,4 +1,6 @@
-import vm from 'node:vm';
+import { registerWorker } from '../src/lib/swRuntime.mjs';
+import { BLOCKED_CACHE_PATH_SEGMENTS, CACHE_PREFIX } from '../src/lib/pwaRules.ts';
+import type { ServiceWorkerTemplateOptions } from '../src/lib/swTemplate.ts';
 
 export interface FakeRequestInit {
   url: string;
@@ -93,7 +95,7 @@ export interface SwDispatchFetchResult {
   response?: Response;
 }
 
-export interface SwVmHarness {
+export interface SwHarness {
   cacheStorage: FakeCacheStorage;
   fetchCalls: string[];
   getSkipWaitingCalled: () => boolean;
@@ -104,12 +106,12 @@ export interface SwVmHarness {
   dispatchFetch: (req: FakeRequestInit) => Promise<SwDispatchFetchResult>;
 }
 
-export function createSwVmHarness(options: {
-  swSource: string;
+export function createSwHarness(options: {
+  worker: ServiceWorkerTemplateOptions;
   scopeUrl?: string;
   cacheStorage?: FakeCacheStorage;
   fetchResponder: (url: string) => Promise<Response> | Response;
-}): SwVmHarness {
+}): SwHarness {
   const scopeUrl = options.scopeUrl ?? 'https://shift.example.com/';
   const fetchCalls: string[] = [];
 
@@ -150,27 +152,17 @@ export function createSwVmHarness(options: {
     },
   };
 
-  // Test only: load the locally generated worker, never user-provided source.
-  const context = vm.createContext({
-    self: selfObj,
-    caches: cacheStorage,
-    fetch: wrappedFetch,
-    Request,
-    Response,
-    URL,
-    Promise,
-    Map,
-    Set,
-    Error,
-    TypeError,
-    Object,
-    Array,
-    Boolean,
-    String,
-    Number,
-  }, { codeGeneration: { strings: false, wasm: false } });
-
-  vm.runInContext(options.swSource, context, { filename: 'dist/sw.js' });
+  registerWorker(
+    { self: selfObj, caches: cacheStorage, fetch: wrappedFetch, Request },
+    {
+      CACHE_NAME: options.worker.cacheName,
+      CACHE_PREFIX,
+      APP_SHELL_URL: options.worker.appShellUrl,
+      SCOPE_PATH: options.worker.scopePath,
+      BLOCKED_SEGMENTS: BLOCKED_CACHE_PATH_SEGMENTS,
+      PRECACHE_URLS: options.worker.precacheUrls,
+    },
+  );
 
   return {
     cacheStorage,

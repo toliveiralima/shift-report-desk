@@ -148,7 +148,7 @@ The automated test suite (`tests/run-tests.ts`, **39 tests**) verifies:
 - Multi-tab optimistic concurrency (`revision` preservation across reloads)
 - First-run empty start and selective demo-only removal
 - Strict 1-page A4 geometry engine, overflow blocking, and shared-blob garbage collection
-- Production Service Worker offline routing in isolated `node:vm` harnesses
+- Byte-for-byte checks of the production service worker and offline routing tests with isolated browser APIs
 - Official brand asset hashes/dimensions, WCAG AA contrast math, true-black CSS tokens, and `pt-BR`/`en` dictionary parity
 
 For detailed verification evidence, see [`docs/QA-REPORT.md`](./docs/QA-REPORT.md).
