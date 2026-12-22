@@ -139,7 +139,7 @@ Execute o pipeline completo de verificação:
 npm run verify:production
 ```
 
-A suíte (`tests/run-tests.ts`, **39 testes**) cobre virada de meia-noite, fuso explícito, máquina de estados da passagem em 4 etapas, auditoria de edições, CSV seguro, migrações v1/v2→v3, descompactação PKZIP *streaming* limitada (CRC-32, sobreposição, criptografia, limites simétricos), concorrência multiaba (`revision`), início vazio e remoção seletiva de demo, motor A4 estrito de 1 página, runtime real do `dist/sw.js` offline em `node:vm`, integridade dos ativos oficiais da marca, contraste WCAG AA e paridade `pt-BR`/`en`.
+A suíte (`tests/run-tests.ts`, **39 testes**) cobre virada de meia-noite, fuso explícito, máquina de estados da passagem em 4 etapas, auditoria de edições, CSV seguro, migrações v1/v2→v3, descompactação PKZIP *streaming* limitada (CRC-32, sobreposição, criptografia, limites simétricos), concorrência multiaba (`revision`), início vazio e remoção seletiva de demo, motor A4 estrito de 1 página, comparação byte a byte de `dist/sw.js` e testes da lógica offline com APIs isoladas, integridade dos ativos oficiais da marca, contraste WCAG AA e paridade `pt-BR`/`en`.
 
 Detalhes completos em [`docs/QA-REPORT.md`](./docs/QA-REPORT.md).
 

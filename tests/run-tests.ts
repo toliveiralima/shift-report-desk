@@ -121,7 +121,7 @@ import {
   type OnePageReport,
   type ShiftRecordDatabase,
 } from '../src/types/shift.ts';
-import { createSwVmHarness, FakeCacheStorage } from './swHarness.ts';
+import { createSwHarness, FakeCacheStorage } from './swHarness.ts';
 
 const tests: Array<{ name: string; run: () => void | Promise<void> }> = [];
 function test(name: string, run: () => void | Promise<void>) {
@@ -1298,7 +1298,7 @@ test('Isolated PWA: strict same-origin navigation & asset rules rejecting APIs, 
   );
 });
 
-test('Isolated SW runtime (node:vm): verifies dist/sw.js and runs the matching template offline with query navigation, cache cleanup, and exclusions', async () => {
+test('Isolated SW runtime (shared runtime): verifies dist/sw.js and runs the matching template offline with query navigation, cache cleanup, and exclusions', async () => {
   const distDir = path.resolve(process.cwd(), 'dist');
   const distSwPath = path.join(distDir, 'sw.js');
   const distManifestPath = path.join(distDir, 'manifest.webmanifest');
@@ -1366,7 +1366,7 @@ test('Isolated SW runtime (node:vm): verifies dist/sw.js and runs the matching t
   );
   let networkEnabled = true;
 
-  const harness = createSwVmHarness({
+  const harness = createSwHarness({
     worker,
     scopeUrl: 'https://shift.example.com/',
     fetchResponder: (url) => {
@@ -1488,7 +1488,7 @@ test('Isolated SW runtime (node:vm): verifies dist/sw.js and runs the matching t
   }
 });
 
-test('Isolated SW runtime (node:vm): partial install failure preserves previous cache version and leaves zero partial bucket', async () => {
+test('Isolated SW runtime (shared runtime): partial install failure preserves previous cache version and leaves zero partial bucket', async () => {
   const attemptedUrls: string[] = [];
   const partialFailureFetch = async (input: RequestInfo | URL): Promise<Response> => {
     const url =
@@ -1530,7 +1530,7 @@ test('Isolated SW runtime (node:vm): partial install failure preserves previous 
     scopePath: '/',
   };
 
-  const harness = createSwVmHarness({
+  const harness = createSwHarness({
     worker,
     scopeUrl: 'https://shift.example.com/',
     cacheStorage: sharedStorage,
@@ -1564,7 +1564,7 @@ test('Isolated SW runtime (node:vm): partial install failure preserves previous 
   assert.equal(await sharedStorage.has('shift-record-shell-v2-fail22222222'), false);
 });
 
-test('Isolated SW runtime (node:vm): prevents false readiness when any cached resource is missing or cache was cleared', async () => {
+test('Isolated SW runtime (shared runtime): prevents false readiness when any cached resource is missing or cache was cleared', async () => {
   const worker = {
     cacheName: 'shift-record-shell-v2-readycheck01',
     appShellUrl: '/index.html',
@@ -1577,7 +1577,7 @@ test('Isolated SW runtime (node:vm): prevents false readiness when any cached re
     scopePath: '/',
   };
 
-  const harness = createSwVmHarness({
+  const harness = createSwHarness({
     worker,
     scopeUrl: 'https://shift.example.com/',
     fetchResponder: () => new Response('ok', { status: 200 }),
@@ -1647,7 +1647,7 @@ test('Isolated SW runtime (node:vm): prevents false readiness when any cached re
   );
 });
 
-test('Isolated SW runtime (node:vm): serves on-demand lazy chunks and subpath navigation offline while isolating scope', async () => {
+test('Isolated SW runtime (shared runtime): serves on-demand lazy chunks and subpath navigation offline while isolating scope', async () => {
   const base = '/planta-02/';
   const precacheUrls = collectPrecachePaths(
     [
@@ -1667,7 +1667,7 @@ test('Isolated SW runtime (node:vm): serves on-demand lazy chunks and subpath na
   };
 
   let online = true;
-  const harness = createSwVmHarness({
+  const harness = createSwHarness({
     worker,
     scopeUrl: 'https://intranet.local/planta-02/',
     fetchResponder: (url) => {
