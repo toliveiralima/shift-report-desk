@@ -1,4 +1,5 @@
 import vm from 'node:vm';
+import { buildServiceWorkerSource, type ServiceWorkerTemplateOptions } from '../src/lib/swTemplate.ts';
 
 export interface FakeRequestInit {
   url: string;
@@ -105,7 +106,7 @@ export interface SwVmHarness {
 }
 
 export function createSwVmHarness(options: {
-  swSource: string;
+  worker: ServiceWorkerTemplateOptions;
   scopeUrl?: string;
   cacheStorage?: FakeCacheStorage;
   fetchResponder: (url: string) => Promise<Response> | Response;
@@ -170,7 +171,11 @@ export function createSwVmHarness(options: {
     Number,
   }, { codeGeneration: { strings: false, wasm: false } });
 
-  vm.runInContext(options.swSource, context, { filename: 'dist/sw.js' });
+  // Accept configuration only. Code from dist is compared by the test, never executed.
+  vm.runInContext(buildServiceWorkerSource(options.worker), context, {
+    filename: 'dist/sw.js',
+    timeout: 2000,
+  });
 
   return {
     cacheStorage,

@@ -1298,7 +1298,7 @@ test('Isolated PWA: strict same-origin navigation & asset rules rejecting APIs, 
   );
 });
 
-test('Isolated SW runtime (node:vm): executes built dist/sw.js offline with query navigation, cache cleanup, and exclusions', async () => {
+test('Isolated SW runtime (node:vm): verifies dist/sw.js and runs the matching template offline with query navigation, cache cleanup, and exclusions', async () => {
   const distDir = path.resolve(process.cwd(), 'dist');
   const distSwPath = path.join(distDir, 'sw.js');
   const distManifestPath = path.join(distDir, 'manifest.webmanifest');
@@ -1327,6 +1327,16 @@ test('Isolated SW runtime (node:vm): executes built dist/sw.js offline with quer
   const precacheMatch = builtSwSource.match(/const PRECACHE_URLS = (\[[\s\S]*?\]);/);
   assert.ok(precacheMatch, 'PRECACHE_URLS deve existir no dist/sw.js gerado');
   const parsedPrecache = JSON.parse(precacheMatch[1]) as string[];
+  assert.ok(Array.isArray(parsedPrecache) && parsedPrecache.every((url) => typeof url === 'string'));
+  const cacheMatch = builtSwSource.match(/^const CACHE_NAME = "(shift-record-shell-v2-[a-f0-9]{12})";$/m);
+  assert.ok(cacheMatch, 'dist/sw.js deve conter um nome de cache versionado');
+  const worker = {
+    cacheName: cacheMatch[1],
+    appShellUrl: '/index.html',
+    precacheUrls: parsedPrecache,
+    scopePath: '/',
+  };
+  assert.equal(builtSwSource, buildServiceWorkerSource(worker), 'dist/sw.js difere do modelo de produção');
   assert.equal(parsedPrecache.includes('/sw.js'), false);
   assert.ok(parsedPrecache.includes('/brand/simbolo-color.svg'));
   assert.ok(parsedPrecache.includes('/brand/icone-app-192.png'));
@@ -1357,7 +1367,7 @@ test('Isolated SW runtime (node:vm): executes built dist/sw.js offline with quer
   let networkEnabled = true;
 
   const harness = createSwVmHarness({
-    swSource: builtSwSource,
+    worker,
     scopeUrl: 'https://shift.example.com/',
     fetchResponder: (url) => {
       if (!networkEnabled) {
@@ -1508,7 +1518,7 @@ test('Isolated SW runtime (node:vm): partial install failure preserves previous 
   const unrelatedCache = await sharedStorage.open('other-cache');
   await unrelatedCache.put('https://shift.example.com/keep', new Response('ok'));
 
-  const failingNewSw = buildServiceWorkerSource({
+  const worker = {
     cacheName: 'shift-record-shell-v2-fail22222222',
     appShellUrl: '/index.html',
     precacheUrls: [
@@ -1518,10 +1528,10 @@ test('Isolated SW runtime (node:vm): partial install failure preserves previous 
       '/assets/new-broken.js',
     ],
     scopePath: '/',
-  });
+  };
 
   const harness = createSwVmHarness({
-    swSource: failingNewSw,
+    worker,
     scopeUrl: 'https://shift.example.com/',
     cacheStorage: sharedStorage,
     fetchResponder: (url) => partialFailureFetch(url),
@@ -1555,7 +1565,7 @@ test('Isolated SW runtime (node:vm): partial install failure preserves previous 
 });
 
 test('Isolated SW runtime (node:vm): prevents false readiness when any cached resource is missing or cache was cleared', async () => {
-  const swSource = buildServiceWorkerSource({
+  const worker = {
     cacheName: 'shift-record-shell-v2-readycheck01',
     appShellUrl: '/index.html',
     precacheUrls: [
@@ -1565,10 +1575,10 @@ test('Isolated SW runtime (node:vm): prevents false readiness when any cached re
       '/assets/main.js',
     ],
     scopePath: '/',
-  });
+  };
 
   const harness = createSwVmHarness({
-    swSource,
+    worker,
     scopeUrl: 'https://shift.example.com/',
     fetchResponder: () => new Response('ok', { status: 200 }),
   });
@@ -1649,16 +1659,16 @@ test('Isolated SW runtime (node:vm): serves on-demand lazy chunks and subpath na
     ],
     base,
   );
-  const swSource = buildServiceWorkerSource({
+  const worker = {
     cacheName: 'shift-record-shell-v2-subpath00001',
     appShellUrl: '/planta-02/index.html',
     precacheUrls,
     scopePath: base,
-  });
+  };
 
   let online = true;
   const harness = createSwVmHarness({
-    swSource,
+    worker,
     scopeUrl: 'https://intranet.local/planta-02/',
     fetchResponder: (url) => {
       if (!online) return Promise.reject(new TypeError('offline'));
