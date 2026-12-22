@@ -16,7 +16,7 @@
   <a href="./ROADMAP.md">Roadmap</a>
 </p>
 
-> **Development status (`4.4.0-rc.1`):** Technical release candidate prepared for external hardware validation and final review. This repository is **not** declared `v1.0` stable yet and remains `"private": true` pending formal license approval by the owner.
+> **Development status (`4.4.0-rc.1`):** Technical release candidate prepared for external hardware validation and final review. The GitHub repository is public. The package is marked private to prevent npm publication. License approval is pending.
 
 ---
 
@@ -181,7 +181,7 @@ Key current limitations (detailed in [`docs/KNOWN-ISSUES.md`](./docs/KNOWN-ISSUE
 - Real mobile hardware validation (Android/iOS PWA installation, rear camera, field GPS, native screen readers, and physical A4 printing) has not yet been executed in this automated environment.
 - Four historical demo `.jpg` files referenced by the original Field OnePage Report samples were not provided; accessible placeholders are rendered without HTTP 404 errors until real photos are captured.
 - English (`en`) translation currently covers the primary shell, navigation, onboarding, alerts, and settings; some secondary labels inside internal field subviews remain in `pt-BR`.
-- Repository license is not finalized yet (`"private": true`).
+- Repository license is not finalized yet.
 
 ---
 
