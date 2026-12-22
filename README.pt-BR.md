@@ -16,7 +16,7 @@
   <a href="./ROADMAP.md">Roadmap</a>
 </p>
 
-> **Status de desenvolvimento (`4.4.0-rc.1`):** Versão candidata à homologação técnica preparada para validação em hardware físico e revisão final. Este repositório **não** está declarado como `v1.0` estável e mantém `"private": true` aguardando aprovação formal da licença pelo proprietário.
+> **Status de desenvolvimento (`4.4.0-rc.1`):** Versão candidata à homologação técnica preparada para validação em hardware físico e revisão final. O repositório no GitHub é público. O pacote é privado para evitar publicação no npm. A licença aguarda aprovação.
 
 ---
 
@@ -171,7 +171,7 @@ Resumo (detalhado em [`docs/KNOWN-ISSUES.md`](./docs/KNOWN-ISSUES.md)):
 - Validação em dispositivos móveis reais (instalação PWA Android/iOS, câmera traseira, GPS em campo, leitores de tela nativos e impressão física A4) pendente de execução em hardware físico.
 - 4 arquivos `.jpg` históricos de demonstração do pacote original *Field OnePage Report* não foram fornecidos; exibem placeholders acessíveis sem gerar erro HTTP 404 até a captura de fotos reais.
 - O idioma inglês (`en`) cobre o shell principal, navegação, onboarding, alertas e configurações; alguns rótulos secundários internos do módulo Field permanecem em `pt-BR`.
-- Licença do repositório ainda não aplicada definitivamente (`"private": true`).
+- A licença do repositório ainda aguarda aprovação.
 
 ---
 

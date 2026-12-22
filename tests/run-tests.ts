@@ -2407,7 +2407,8 @@ test('Phase 4 authorship URL hygiene & zero Orbit branding across source files',
 
   const scanFiles = [
     'index.html',
-    'metadata.json',
+    // Local AI Studio metadata is ignored by Git. Check it when present.
+    ...(fs.existsSync(path.resolve(process.cwd(), 'metadata.json')) ? ['metadata.json'] : []),
     'src/App.tsx',
     'src/components/AppShell.tsx',
     'src/views/ConfiguracoesView.tsx',
