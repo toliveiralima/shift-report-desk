@@ -3245,7 +3245,7 @@ export function createEmptyDatabase(
       defaultNightSchedule: '22:00 → 06:00 (Cruza meia-noite)',
       defaultArea: 'Unidade Principal',
       language: 'pt-BR',
-      theme: 'system',
+      theme: 'light',
       defaultStripExif: true,
       fieldSeedVersion: 0,
       onboardingChoice: 'empty',
