@@ -323,7 +323,7 @@ export default function App() {
   }, []);
 
   // Sync theme class on <html> and react live to OS preference when mode === 'system'
-  const themeMode = db?.settings.theme ?? 'system';
+  const themeMode = db?.settings.theme ?? 'light';
   useEffect(() => {
     if (!db) return;
     applyThemeToDocument(themeMode);
