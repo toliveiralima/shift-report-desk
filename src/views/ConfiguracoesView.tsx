@@ -5,7 +5,6 @@ import {
   Download,
   ExternalLink,
   FileArchive,
-  Github,
   Globe,
   HardDriveDownload,
   Info,
@@ -797,7 +796,6 @@ export function ConfiguracoesView({
                 rel="noopener noreferrer"
                 className="sr-link text-[13px] min-h-[44px] inline-flex items-center gap-1.5"
               >
-                <Github className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>GitHub</span>
                 <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               </a>

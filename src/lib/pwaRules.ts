@@ -191,7 +191,7 @@ export function collectPrecachePaths(
     urls.add(resolveAppAssetUrl(base, clean));
   }
 
-  return Array.from(urls).sort();
+  return Array.from(urls).sort((a, b) => a.localeCompare(b, 'en'));
 }
 
 export function formatCacheVersionName(contentHash: string): string {
@@ -212,7 +212,7 @@ export type FetchDecision = 'navigation-shell' | 'precache-asset' | 'bypass';
 export function isBlockedCachePath(pathname: string): boolean {
   const parts = pathname.toLowerCase().split('/').filter(Boolean);
   return BLOCKED_CACHE_PATH_SEGMENTS.some((blocked) => {
-    const token = blocked.replace(/^\/+|\/+$/g, '');
+    const token = blocked.split('/').filter(Boolean).join('/');
     return parts.includes(token);
   });
 }

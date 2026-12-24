@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import JSZip from 'jszip';
@@ -120,7 +121,7 @@ import {
   type OnePageReport,
   type ShiftRecordDatabase,
 } from '../src/types/shift.ts';
-import { createSwVmHarness, FakeCacheStorage } from './swHarness.ts';
+import { createSwHarness, FakeCacheStorage } from './swHarness.ts';
 
 const tests: Array<{ name: string; run: () => void | Promise<void> }> = [];
 function test(name: string, run: () => void | Promise<void>) {
@@ -326,7 +327,7 @@ test('Full 4-stage handover separates delivery and receipt with zero duplication
   assert.equal(h2.receivedAtIso, null);
   assert.equal(h2.receiverReviewed, false);
   assert.equal(getAwaitingReceiptShift(db2)?.id, active.id);
-  assert.deepEqual(h2.transferredPendingIds.slice().sort(), ['PEND-104', 'PEND-105']);
+  assert.deepEqual(h2.transferredPendingIds.slice().sort((a, b) => a.localeCompare(b, 'en')), ['PEND-104', 'PEND-105']);
   assert.equal(db2.pendingItems.length, initialCount);
 
   const p104AfterDeliver = db2.pendingItems.find((p) => p.id === 'PEND-104')!;
@@ -1176,7 +1177,12 @@ test('Isolated PWA: generated Service Worker syntax, no auto-skipWaiting on inst
   });
 
   // Must parse cleanly as valid JavaScript
-  assert.doesNotThrow(() => new Function(swSource));
+  assert.doesNotThrow(() =>
+    execFileSync(process.execPath, ['--check', '--input-type=commonjs'], {
+      input: swSource,
+      timeout: 10000,
+    }),
+  );
   assert.ok(swSource.includes('CHECK_CACHE_STATUS'));
   assert.ok(swSource.includes('SKIP_WAITING'));
   assert.ok(swSource.includes('/assets/app.js'));
@@ -1186,8 +1192,9 @@ test('Isolated PWA: generated Service Worker syntax, no auto-skipWaiting on inst
 
   // Never call self.skipWaiting() inside install listener (only inside SKIP_WAITING message handler)
   const installSection = (swSource.split("addEventListener('activate'")[0] ?? '')
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\/\/.*$/gm, '');
+    .split('\n')
+    .map((line) => line.split('//', 1)[0])
+    .join('\n');
   assert.equal(installSection.includes('skipWaiting('), false);
 });
 
@@ -1291,7 +1298,7 @@ test('Isolated PWA: strict same-origin navigation & asset rules rejecting APIs, 
   );
 });
 
-test('Isolated SW runtime (node:vm): executes built dist/sw.js offline with query navigation, cache cleanup, and exclusions', async () => {
+test('Isolated SW runtime (shared runtime): verifies dist/sw.js and runs the matching template offline with query navigation, cache cleanup, and exclusions', async () => {
   const distDir = path.resolve(process.cwd(), 'dist');
   const distSwPath = path.join(distDir, 'sw.js');
   const distManifestPath = path.join(distDir, 'manifest.webmanifest');
@@ -1320,6 +1327,16 @@ test('Isolated SW runtime (node:vm): executes built dist/sw.js offline with quer
   const precacheMatch = builtSwSource.match(/const PRECACHE_URLS = (\[[\s\S]*?\]);/);
   assert.ok(precacheMatch, 'PRECACHE_URLS deve existir no dist/sw.js gerado');
   const parsedPrecache = JSON.parse(precacheMatch[1]) as string[];
+  assert.ok(Array.isArray(parsedPrecache) && parsedPrecache.every((url) => typeof url === 'string'));
+  const cacheMatch = builtSwSource.match(/^const CACHE_NAME = "(shift-record-shell-v2-[a-f0-9]{12})";$/m);
+  assert.ok(cacheMatch, 'dist/sw.js deve conter um nome de cache versionado');
+  const worker = {
+    cacheName: cacheMatch[1],
+    appShellUrl: '/index.html',
+    precacheUrls: parsedPrecache,
+    scopePath: '/',
+  };
+  assert.equal(builtSwSource, buildServiceWorkerSource(worker), 'dist/sw.js difere do modelo de produção');
   assert.equal(parsedPrecache.includes('/sw.js'), false);
   assert.ok(parsedPrecache.includes('/brand/simbolo-color.svg'));
   assert.ok(parsedPrecache.includes('/brand/icone-app-192.png'));
@@ -1349,8 +1366,8 @@ test('Isolated SW runtime (node:vm): executes built dist/sw.js offline with quer
   );
   let networkEnabled = true;
 
-  const harness = createSwVmHarness({
-    swSource: builtSwSource,
+  const harness = createSwHarness({
+    worker,
     scopeUrl: 'https://shift.example.com/',
     fetchResponder: (url) => {
       if (!networkEnabled) {
@@ -1471,7 +1488,7 @@ test('Isolated SW runtime (node:vm): executes built dist/sw.js offline with quer
   }
 });
 
-test('Isolated SW runtime (node:vm): partial install failure preserves previous cache version and leaves zero partial bucket', async () => {
+test('Isolated SW runtime (shared runtime): partial install failure preserves previous cache version and leaves zero partial bucket', async () => {
   const attemptedUrls: string[] = [];
   const partialFailureFetch = async (input: RequestInfo | URL): Promise<Response> => {
     const url =
@@ -1501,7 +1518,7 @@ test('Isolated SW runtime (node:vm): partial install failure preserves previous 
   const unrelatedCache = await sharedStorage.open('other-cache');
   await unrelatedCache.put('https://shift.example.com/keep', new Response('ok'));
 
-  const failingNewSw = buildServiceWorkerSource({
+  const worker = {
     cacheName: 'shift-record-shell-v2-fail22222222',
     appShellUrl: '/index.html',
     precacheUrls: [
@@ -1511,10 +1528,10 @@ test('Isolated SW runtime (node:vm): partial install failure preserves previous 
       '/assets/new-broken.js',
     ],
     scopePath: '/',
-  });
+  };
 
-  const harness = createSwVmHarness({
-    swSource: failingNewSw,
+  const harness = createSwHarness({
+    worker,
     scopeUrl: 'https://shift.example.com/',
     cacheStorage: sharedStorage,
     fetchResponder: (url) => partialFailureFetch(url),
@@ -1547,8 +1564,8 @@ test('Isolated SW runtime (node:vm): partial install failure preserves previous 
   assert.equal(await sharedStorage.has('shift-record-shell-v2-fail22222222'), false);
 });
 
-test('Isolated SW runtime (node:vm): prevents false readiness when any cached resource is missing or cache was cleared', async () => {
-  const swSource = buildServiceWorkerSource({
+test('Isolated SW runtime (shared runtime): prevents false readiness when any cached resource is missing or cache was cleared', async () => {
+  const worker = {
     cacheName: 'shift-record-shell-v2-readycheck01',
     appShellUrl: '/index.html',
     precacheUrls: [
@@ -1558,10 +1575,10 @@ test('Isolated SW runtime (node:vm): prevents false readiness when any cached re
       '/assets/main.js',
     ],
     scopePath: '/',
-  });
+  };
 
-  const harness = createSwVmHarness({
-    swSource,
+  const harness = createSwHarness({
+    worker,
     scopeUrl: 'https://shift.example.com/',
     fetchResponder: () => new Response('ok', { status: 200 }),
   });
@@ -1630,7 +1647,7 @@ test('Isolated SW runtime (node:vm): prevents false readiness when any cached re
   );
 });
 
-test('Isolated SW runtime (node:vm): serves on-demand lazy chunks and subpath navigation offline while isolating scope', async () => {
+test('Isolated SW runtime (shared runtime): serves on-demand lazy chunks and subpath navigation offline while isolating scope', async () => {
   const base = '/planta-02/';
   const precacheUrls = collectPrecachePaths(
     [
@@ -1642,16 +1659,16 @@ test('Isolated SW runtime (node:vm): serves on-demand lazy chunks and subpath na
     ],
     base,
   );
-  const swSource = buildServiceWorkerSource({
+  const worker = {
     cacheName: 'shift-record-shell-v2-subpath00001',
     appShellUrl: '/planta-02/index.html',
     precacheUrls,
     scopePath: base,
-  });
+  };
 
   let online = true;
-  const harness = createSwVmHarness({
-    swSource,
+  const harness = createSwHarness({
+    worker,
     scopeUrl: 'https://intranet.local/planta-02/',
     fetchResponder: (url) => {
       if (!online) return Promise.reject(new TypeError('offline'));
@@ -3100,8 +3117,8 @@ test('Phase 4.4 P03 clean empty start, demo counts, and selective demo-only remo
 });
 
 test('Phase 4.4 P06 i18n dictionary parity (pt-BR / en) and html lang synchronization', () => {
-  const ptKeys = Object.keys(UI_TEXT['pt-BR']).sort();
-  const enKeys = Object.keys(UI_TEXT.en).sort();
+  const ptKeys = Object.keys(UI_TEXT['pt-BR']).sort((a, b) => a.localeCompare(b, 'en'));
+  const enKeys = Object.keys(UI_TEXT.en).sort((a, b) => a.localeCompare(b, 'en'));
   assert.deepEqual(ptKeys, enKeys, 'pt-BR and en dictionaries must expose identical keys');
   for (const key of ptKeys) {
     const ptVal = UI_TEXT['pt-BR'][key as keyof typeof UI_TEXT['pt-BR']];
