@@ -16,7 +16,7 @@
   <a href="./ROADMAP.md">Roadmap</a>
 </p>
 
-> **Development status (`4.4.0-rc.1`):** Technical release candidate prepared for external hardware validation and final review. The GitHub repository is public. The package is marked private to prevent npm publication. License approval is pending.
+> **Development status (`4.4.0-rc.1`):** Technical release candidate prepared for external hardware validation and final review. The GitHub repository is public and licensed under [Apache License 2.0](./LICENSE). The package is marked private to prevent npm publication.
 
 ---
 
@@ -185,9 +185,9 @@ Key current limitations (detailed in [`docs/KNOWN-ISSUES.md`](./docs/KNOWN-ISSUE
 
 ---
 
-## License Status
+## License
 
-No open-source license has been applied yet (`"private": true` in `package.json`, no `LICENSE` file). **Apache License 2.0** has been audited as the preferred candidate and verified compatible with all project dependencies; see [`docs/LICENSING.md`](./docs/LICENSING.md). Final license selection awaits explicit approval from the repository owner (`toliveiralima`).
+Licensed under the [Apache License 2.0](./LICENSE) (`Copyright 2026 Thiago Oliveira Lima`). See [`docs/LICENSING.md`](./docs/LICENSING.md) for dependency compatibility notes.
 
 ---
 

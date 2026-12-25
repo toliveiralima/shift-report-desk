@@ -16,7 +16,7 @@
   <a href="./ROADMAP.md">Roadmap</a>
 </p>
 
-> **Status de desenvolvimento (`4.4.0-rc.1`):** Versão candidata à homologação técnica preparada para validação em hardware físico e revisão final. O repositório no GitHub é público. O pacote é privado para evitar publicação no npm. A licença aguarda aprovação.
+> **Status de desenvolvimento (`4.4.0-rc.1`):** Versão candidata à homologação técnica preparada para validação em hardware físico e revisão final. O repositório no GitHub é público e licenciado sob a [Apache License 2.0](./LICENSE). O pacote é privado para evitar publicação no npm.
 
 ---
 
@@ -175,9 +175,9 @@ Resumo (detalhado em [`docs/KNOWN-ISSUES.md`](./docs/KNOWN-ISSUES.md)):
 
 ---
 
-## Status de Licenciamento
+## Licença
 
-Nenhuma licença foi aplicada definitivamente ainda (`"private": true` em `package.json`, sem arquivo `LICENSE`). A **Apache License 2.0** foi avaliada como opção preferencial e verificada como compatível com todas as dependências em [`docs/LICENSING.md`](./docs/LICENSING.md), aguardando aprovação explícita do proprietário (`toliveiralima`).
+Distribuído sob a [Apache License 2.0](./LICENSE) (`Copyright 2026 Thiago Oliveira Lima`). Consulte [`docs/LICENSING.md`](./docs/LICENSING.md) para notas de compatibilidade das dependências.
 
 ---
 
